@@ -83,6 +83,34 @@ TCP/IP Model (Transmission Control Protocol/Internet Protocol Model) - Bu model 
  
  
  
+                                                                                      IP
+
+IP - (Internet Protocol) - Şəbəkədə hər cihazın ünvanını göstərən protokoldur. Bu ünvanlar həmişə unikal olur. 
+Sadə dildə desək əgər biz bir insanın ev ünvanını tapmaq üçün küçə bina və mənzili bilərək tam dəqiq tapa biliriksə IP ilədə cihazın şəbəkədəki dəqiq ünvanını tapmaq mümkündür.
+
+IP-nin əsas vəzifələri:
+1. Adressing - Hər cihazın Şəbəkədə tutduğu yeri tapmaq.
+2. Routing - Məlumat paketlərini düzgün ünvanlara göndərmək.
+3. Identification - hər cihazın kimliyini təyin etmək.
+
+        IPv4
+IPv4 - (Internet Protocol version 4) - Ən çox istifadə olunan IP ünvanıdır.
+32 bit uzunluqludur -> Təxminən 4.3 mlrd unikal ünvar.(2³²)
+Yazılış forması - 4 ədəd(0-255) nöqtə ilə bu ədədlər ayrılır.(127.0.0.1)
+Çatışmazlığı isə odur ki artıq internetdə cihazlar artır və IP ünvanlar çatışmır.
+
+    
+
+        IPv6
+IPv6 - (Internet Protocol version 6) - IPv4-ün varisidir.
+128 bit uzunluqludur -> təxminən 3.4*10³⁸ unikal ünvan. Demək olar ki sonsuz sayda.
+yazılış forması: 8 blok, hexadecimal sistemdə.(2001:0db8:85a2:0001:0001:8a2e:0371:7121)
+Təkmilləşdirilmiş xüsusiyyətlər:
+Daha sürətli marşrutlama.
+Təhlükəsizlik üçün IPsec daxildən dəstəklənir.
+Mobil cihazlara daha uyğun (məsələn, telefon şəbəkələri artıq IPv6-ya keçir).
+Bu versiya yeni standartdır və getdikcə istifadəsi daha da artır
+
  
  
  
