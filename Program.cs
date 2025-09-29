@@ -114,14 +114,340 @@ Bu versiya yeni standartdır və getdikcə istifadəsi daha da artır
  
  
  
+                                                                                        Network Protocols
+Şəbəkə protokolu — şəbəkədə cihazların və proqramların bir-biri ilə ünsiyyət qaydalarını müəyyən edən standartdır.
+Sadə dillə: kompüterlər bir-birini başa düşsün deyə ortaq “dil”.
+
+FTP - (File Transfer Protocol) - Fayl ötürmə protokolu - Bu protokol şəbəkə üzərindən faylların ötürülməsini təmin edir. Məsələn, veb serverlərdən faylların yüklənməsi üçün istifadə olunur. Şifrəsiz işlədiyi üçün təhlükəsizlik baxımından zəifdir.
+TFTP - (Trivial File Transfer Protocol) - Bu FTP-nin daha sadə versiyasıdır və əsasən kiçik faylların ötürülməsi üçün istifadə olunur. Məsələn, şəbəkə cihazlarının konfiqurasiya fayllarını yükləmək üçün istifadə olunur.
+SMTP - (Simple Mail Transfer Protocol) - Sadə poçt ötürmə protokolu - Bu protokol elektron poçtun göndərilməsini təmin edir. Məsələn, e-poçt serverləri arasında mesajların ötürülməsi üçün istifadə olunur. Sadəcə göndərməni təmin edir, qəbul etməyi və oxumanı təmin etmir.
+POP3 - (Post Office Protocol Version 3) - Serverdəki e-poçtları endirmək üçün istifadə olunur. Məhdudiyyət: mail endiriləndən sonra çox vaxt serverdən silinir. Hostumuzda az yer olan dövrlərdə istifadə olunur. İndi POP3 çox istifadə olunmur.
+IMAP - (Internet Message Access Protocol) - Serverdəki e-poçtları idarə etmək və oxumaq üçün nəzərdə tutulub. POP3-dən fərqli olaraq mail serverdə qalır və cihazlar arasında sinxron olur. Ən çox istifadə olunan mail protokoludur.
+HTTP - (HyperText Transfer Protocol) - Web səhifələrin brauzer və server arasında ötürülməsi üçün əsas protokoldur.
+HTTPS - (HTTP Secure) - HTTP-nin şifrələnmiş versiyasıdır. Məlumatların təhlükəsiz ötürülməsini təmin edir.
+RDP - (Remote Desktop Protocol) - Microsoftun uzaqdan masaüstünə qoşulma protokoludur.
+SSH - (Secure Shell) - Bu protokol uzaq serverlərə təhlükəsiz şəkildə qoşulmaq üçün istifadə olunur. Məsələn, server idarəetməsi və fayl ötürülməsi üçün istifadə olunur.
+Telnet - Bu protokol uzaq serverlərə qoşulmaq üçün istifadə olunur, lakin məlumatları şifrələmədiyi üçün təhlükəsizlik baxımından zəifdir. Məsələn, köhnə sistemlərdə uzaq idarəetmə üçün istifadə olunur.
+DNS - (Domain Name System) - Bu protokol domen adlarını IP ünvanlarına çevirir. Məsələn, www.example.com domen adı kompüterin başa düşəcəyi IP ünvanına çevrilir.
+LDAP - (Lightweight Directory Access Protocol) - Bu protokol şəbəkədəki resursların (məsələn, istifadəçilər, qruplar) idarə olunmasını təmin edir. Məsələn, şirkət daxilində istifadəçi məlumatlarının saxlanması və idarə olunması üçün istifadə olunur.
+DHCP - (Dynamic Host Configuration Protocol) - Bu protokol şəbəkəmizdə durmadan IP ünvanı paylayır. UDP üzərində işləyir çünki bu paylanan hər IP addressi üçün yoxlama etsə biz artıq iş görə bilmərik.
+
+                                                                                        Ports
+
+Port - Şəbəkədə programların ünsiyyət üçün istifadə etdiyi qapıdır. Computer-in IP ünvanı onun ev ünvanı kimidir. Port isə bu ev daxilində olan otaqlar kimidir və hansı xidmətin işlədiyini bildirir.
+Bu portlarında hər birinin öz kodu varki bununlada biz şəbəkədə hansı portun istifadə olunmasını təyin edirik.
+Məsələn:
+192.168.1.10:80 → həmin kompüterdə HTTP xidməti
+192.168.1.10:3389 → həmin kompüterdə RDP xidməti
+
+Portlar 3 əsas növə bölünür:
+1. Well known ports (0 - 1023) - Standart protokollar üçün ayrılmış portlardır.
+2. Registered ports (1024 - 49151) - müəyyən programlar və tətbiqlər üçün istifadə olunur.
+3. Dynamic/Ephemeral ports (49152 - 65535) - müvəqqəti bağlantılar üçün istifadə olunur.
+
+İndi gəlin əsas protokolların istifadə etdiyi portlara nəzər yetirək.
+
+FTP - 20(data), 21(control) - TCP
+TFTP - 69 - UDP
+SMTP - 25(köhnə),587(təhlükəsiz göndəriş), 465(SSL) - TCP
+POP3 - 110(normal), 995(SSL/TLS) - TCP
+IMAP - 143(normal), 993(SSL/TLS) - TCP
+HTTP - 80 - TCP
+HTTPS - 443 - TCP/UDP
+RDP - 3389 - TCP/UDP
+SSH - 22 - TCP
+Telnet - 23 - TCP
+DNS - 53 - TCP/UDP
+LDAP - 389 - TCP/UDP
+DHCP - 67, 68 - UDP
+
+
+*SSL - Secure Sockets Layer - Məlumatı şifrələyərək təhlükəsiz ötürmə mexanizmi.
+*TLS - Transport Layer Security - SSL-in daha təkmilləşdirilmiş versiyasıdır ki burada şifrələmə alqoritmləri və təhlükəsizlik düzəlişləri var
+
+Sadə nümunə
+Tutaq ki, sən bank saytına daxil olursan:
+HTTP olsaydı: login və şifrə açıq mətndə ötürüləcəkdi → haker Wi-Fi üzərindən oxuya bilərdi.
+HTTPS (TLS ilə) → məlumat şifrələnir, yalnız server açar vasitəsilə oxuya bilir.
+
  
  
+                                                                            Protocols for Send and Receive information
+TCP - Transmission Control Protocol - Bu protokol məlumatların etibarlı və ardıcıl şəkildə ötürülməsini təmin edir. Məsələn, veb səhifələrin yüklənməsi zamanı TCP istifadə olunur.
+UDP - User Datagram Protocol - Bu protokol məlumatların sürətli şəkildə ötürülməsini təmin edir, lakin etibarlılığı təmin etmir. Məsələn, video yayımı və onlayn oyunlar zamanı UDP istifadə olunur.
  
  
+
+
+
+                                                                                        Network in Code example
  
+
+İndi gəlin baxaq görək code hissəsində bu işimiz necə olur və Protocollar necə işləyir.
+
+TCP Client-Server nümunəsi:
+*/
+
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+#region TCP code 
+//#region Listener
+//var ipAddress = IPAddress.Loopback; // Burada localhost
+//var port = 8080;
+
+//// Socket şəbəkə proqramlaşdırmada ən sadə və əsas vasitədir. Socket IP ünvanı və portu ilə birləşməni təmin edir. Socket iki əsas növə bölünür: Client və Server Socket-ləri.
+//Socket listener = new Socket(
+//    AddressFamily.InterNetwork, // IPv4
+//    SocketType.Stream, // Stream socket (TCP)
+//    ProtocolType.Tcp); // TCP protokolu
+//// Bu Socketimiz server socketdir. Yəni bu socket server rolunu oynayır və gələn bağlantıları qəbul edir.
+
+//var endPoint = new IPEndPoint(ipAddress, port);
+//listener.Bind(endPoint); // Socketi IP ünvanı və port ilə bağlayırıq.
+//var backLog = 1; // Gözləmə növbəsinin uzunluğu
+//listener.Listen(backLog); // Socketi dinləməyə başlayırıq.
+//// backlog — Listen(backlog) funksiyasına verdiyiniz rəqəmdir və “serverin gözləmə (pending) növbəsində eyni anda neçə gələn (hələ Accept() ilə götürülməmiş) 
+//// bağlantının saxlanıla biləcəyini” müəyyən edir.
+//var length = 0;
+//var buffer = new byte[1024]; // Məlumat üçün yaddaş sahəsi
+//var message = string.Empty;
+//Socket client = null; // Client socket üçün dəyişən
+
+//while (true)
+//{
+//    Console.WriteLine($"Listener listen at: {listener.LocalEndPoint}");
+//    await Task.Run(() =>
+//    {
+//        client = listener.Accept(); // Gələn bağlantını qəbul edir
+//        do
+//        {
+//            length = client.Receive(buffer); // Məlumatı qəbul edir 
+//            // Receive methodu massivi götürür və bu massivə gələn məlumatı yükləyir daha sonra isə length dəyişəninə gələn məlumatın uzunluğunu qaytarır.
+//            message = Encoding.Default.GetString(buffer, 0, length); // Məlumatı stringə çevirir
+//            if (message.ToLower() == "exit")
+//            {
+//                client.Shutdown(SocketShutdown.Both); // Bağlantını bağlayır
+//                client.Dispose(); // Resursları azad edir
+//                break;
+//            }
+//        } while (true);
+//    });
+//}
+//// Bu code blokunda Listener socketi gələn bağlantıları qəbul edir və hər bağlantı üçün yeni bir client socket yaradır.
+//#endregion
+//#region Client
+//Socket sender = new Socket(
+//    AddressFamily.InterNetwork, // IPv4
+//    SocketType.Stream, // Stream socket (TCP)
+//    ProtocolType.Tcp); // TCP protokolu
+
+//var serverEndPoint = new IPEndPoint(ipAddress, port);
+//var senderMessage = string.Empty;
+
+//try
+//{
+//    sender.Connect(serverEndPoint); // Serverə qoşulur
+//    if (sender.Connected)
+//    {
+//        Console.WriteLine("Sender connected");
+//        while (true)
+//        {
+//            senderMessage = Console.ReadLine();
+//            var data = Encoding.Default.GetBytes(senderMessage!); // Məlumatı byte massivinə çevirir
+//            sender.Send(data); // Məlumatı göndərir
+//        }
+//    }
+//    else Console.WriteLine("Sender not connected");
+
+//}
+//catch (Exception)
+//{
+//    Console.WriteLine("Sender not connected");
+//}
+
+
+//#endregion
+#endregion
+
+
+/*
+UDP Client-Server nümunəsi:
+
+*/
+
+#region UDP code
+//#region Server
+
+//IPAddress.TryParse("127.0.0.1", out var ipAddressUDP);
+//Socket udpServer = new Socket(
+//    AddressFamily.InterNetwork, // IPv4
+//    SocketType.Dgram, // Datagram socket (UDP)
+//    ProtocolType.Udp); // UDP protokolu
+
+//EndPoint connectionEndPoint = new IPEndPoint(ipAddressUDP!, 27001);
+//udpServer.Bind(connectionEndPoint); // Socketi IP ünvanı və port ilə bağlayırıq.
+//var bufferUDP = new byte[ushort.MaxValue]; // Məlumat üçün yaddaş sahəsi
+
+//while (true)
+//{
+//    var length = udpServer.ReceiveFrom(bufferUDP, ref connectionEndPoint); // Məlumatı qəbul edir
+//    var message = Encoding.Default.GetString(bufferUDP, 0, length); // Məlumatı stringə çevirir
+//    Console.Write(message);
+//}
+//#endregion
+//#region Client
+//Socket clentUDP = new Socket(
+//    AddressFamily.InterNetwork, // IPv4
+//    SocketType.Dgram, // Datagram socket (UDP)
+//    ProtocolType.Udp); // UDP protokolu
+
+//var connectionEndPointClient = new IPEndPoint(ipAddressUDP!, 27001);
+//var messageUDP = "Madrid";
+//int count = 0;
+
+//while (true)
+//{
+//    var bytes = Encoding.Default
+//        .GetBytes(messageUDP[count++ % messageUDP.Length].ToString()); // Məlumatı byte massivinə çevirir bu hissə sonsuz sayda hərf göndərir
+//    Thread.Sleep(100);
+//    clentUDP.SendTo(bytes, connectionEndPointClient); // Məlumatı göndərir
+//}
+
+//#endregion
+
+#endregion
+
+
+
+/*
+
+
  
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
  
  */
