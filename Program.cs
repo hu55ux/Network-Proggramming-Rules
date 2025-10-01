@@ -184,6 +184,8 @@ UDP - User Datagram Protocol - Bu protokol məlumatların sürətli şəkildə �
  
 
 İndi gəlin baxaq görək code hissəsində bu işimiz necə olur və Protocollar necə işləyir.
+Bu hissədə yazılan code nümunəsində Socket classından istifadə edirik ki buda Network proqramlaşdırmada əsas classdır. 
+Digər classlardan istifadə zamanıda arxa planda Socket classı istifadə olunur.
 
 TCP Client-Server nümunəsi:
 */
@@ -323,11 +325,191 @@ UDP Client-Server nümunəsi:
 /*
 
 
+                                                                                    TcpClient and TcpListener example
+
+TcpClient və TcpListener classları Socket classının daha yüksək səviyyəli abstraksiyasıdır. Bu classlar TCP protokolunu istifadə edərək şəbəkə proqramlaşdırmanı asanlaşdırır.
+əlavə olaraq bu classlarda hazır metodlar var ki, bu metodlar vasitəsilə biz şəbəkə proqramlaşdırmanı daha asan şəkildə həyata keçirə bilirik.
+
+*/
+
+#region TcpClient & TcpListener
+//#region TcpClient
+//// TCP Client obyektini yaradırıq
+//var client = new TcpClient();
+
+//// Serverə qoşuluruq (localhost:27001)
+//client.Connect(IPAddress.Loopback, 27001);
+
+//// Server ilə məlumat göndərmək və almaq üçün NetworkStream götürürük
+//var stream = client.GetStream();
+
+//// Yazmaq üçün BinaryWriter (mesajı serverə göndərmək üçün)
+//var bw = new BinaryWriter(stream);
+
+//// Oxumaq üçün BinaryReader (serverdən cavab almaq üçün)
+//var br = new BinaryReader(stream);
+
+//// Göndəriləcək mesaj dəyişəni
+//var message = string.Empty;
+
+//// Serverdən gələn cavab dəyişəni
+//var answer = string.Empty;
+
+//// Sonsuz dövr – hər dəfə istifadəçidən mesaj alıb serverə göndərəcək
+//while (true)
+//{
+//    // İstifadəçidən konsoldan mesajı oxuyuruq
+//    message = Console.ReadLine();
+
+//    // Mesajı serverə göndəririk
+//    bw.Write(message!);
+
+//    // Serverdən cavabı oxuyuruq
+//    answer = br.ReadString();
+
+//    // Cavabı ekrana yazdırırıq
+//    Console.WriteLine(answer);
+//    break;// sonrakı hissəyə keçmək üçün break əlavə etdim
+//}
+//#endregion
+
+//#region TcpListener
+
+
+//// TCP server yaradırıq (localhost:27001 portunda qulaq asır)
+//var listener = new TcpListener(IPAddress.Loopback, 27001);
+
+//// Serveri işə salırıq
+//listener.Start();
+//Console.WriteLine("Server started...");
+
+//// Sonsuz dövr: müştəri gözləyir
+//while (true)
+//{
+//    // Yeni müştəri bağlantısını qəbul edirik
+//    var client1 = listener.AcceptTcpClient();
+//    Console.WriteLine("Client connected!");
+
+//    // Müştəri ilə əlaqə üçün stream alırıq
+//    var stream1 = client1.GetStream();
+
+//    // Yazmaq üçün BinaryWriter yaradırıq
+//    var bw1 = new BinaryWriter(stream1);
+
+//    // Oxumaq üçün BinaryReader yaradırıq
+//    var br1 = new BinaryReader(stream1);
+
+//    // Bu müştəri ilə işləyən sonsuz dövr
+//    while (true)
+//    {
+//        // Müştərinin göndərdiyi mesajı oxuyuruq
+//        var data = br1.ReadString();
+//        Console.WriteLine($"From Client: {data}");
+
+//        // Müştəriyə cavab göndəririk
+//        bw1.Write("Accept");
+//        break;// sonrakı hissəyə keçmək üçün break əlavə etdim
+//    }
+//    break;// sonrakı hissəyə keçmək üçün break əlavə etdim
+//}
+
+//#endregion
+#endregion
+
+/*
  
 
+                                                                                     UdpClient example
+
+UdpClient classı da TcpClient və TcpListener kimi Socket classının daha yüksək səviyyəli abstraksiyasıdır. Bu class UDP protokolunu istifadə edərək şəbəkə proqramlaşdırmanı asanlaşdırır.
+Burada Listener classına ehtiyyac duyulmur çünki UdpClient həm göndərmək həm də qəbul etmək üçün istifadə oluna bilər. Və bizə bu məlumatın gedib getməməsi məlumatı lazım deyil.
 
 
+*/
 
+#region UdpClient
+//#region UdpClient client side
+//// UDP müştəri obyektini yaradırıq
+//var client = new UdpClient();
+
+//// Serverə qoşulmaq üçün ünvan (localhost:27001)
+//var connectionEndPoint = new IPEndPoint(IPAddress.Loopback, 27001);
+
+//// Göndəriləcək mesajların siyahısı (ASCII art şəkilləri)
+//List<string> messages = [
+//    @"/\________",
+//    @"_/\____/\_",
+//    @"__/\______",
+//    @"___/\_____",
+//    @"____/\____",
+//    @"_____/\___",
+//    @"______/\__",
+//    @"_______/\_",
+//    @"__/\____/\",
+//    @"_________/",
+//    @"__________",
+//    @"\_________"
+//];
+
+//// Mesajları göndərmək üçün sayğac
+//var i = 0;
+
+//// Göndəriləcək byte massiv
+//byte[] bytes = default!;
+
+//// Sonsuz dövr
+//while (true)
+//{
+//    // Siyahıdan bir mesaj götürürük (modulo ilə dövr edir)
+//    bytes = Encoding.UTF8.GetBytes(messages[i++ % messages.Count]);
+
+//    // Mesajı UDP ilə serverə göndəririk
+//    client.Send(bytes, bytes.Length, connectionEndPoint);
+
+//    // 100 ms gözləyirik (animasiya effekti üçün)
+//    Thread.Sleep(100);
+
+//    // break əlavə etmisən → dövrü qırır və bir dəfəlik mesaj göndərilir
+//    break;
+//}
+
+//#endregion
+//#region UdpClient listener side
+//// UDP server yaradılır və 27001 portunda qulaq asır
+//var listener = new UdpClient(27001);
+
+//// Hər hansı clientdən mesajı qəbul etmək üçün "endpoint" yaradılır
+//var remoteEndPoint = new IPEndPoint(IPAddress.Any, 0);
+
+//// Mesajı saxlamaq üçün dəyişən
+//var message = string.Empty;
+
+//// Sonsuz dövr
+//while (true)
+//{
+//    // Müştəridən UDP paketi qəbul edilir
+//    var bytess = listener.Receive(ref remoteEndPoint);
+
+//    // Byte-ları UTF8 string-ə çeviririk
+//    message = Encoding.UTF8.GetString(bytess);
+
+//    // Gələn mesajı göndərənin IP və portu ilə birlikdə ekrana yazdırırıq
+//    Console.WriteLine($"{remoteEndPoint.Address}:{remoteEndPoint.Port}  {message}");
+
+//    // 100 ms gözləyirik (animasiya effekti üçün)
+//    Thread.Sleep(100);
+
+//    // Konsolu təmizləyirik (hər mesaj yeni sətirdə yox, eyni yerdə görünsün deyə)
+//    Console.Clear();
+
+//    // break → yalnız bir dəfə mesaj qəbul edib dayanır
+//    break;
+//}
+
+//#endregion
+#endregion
+
+/*
 
 
 
