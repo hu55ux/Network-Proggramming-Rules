@@ -192,6 +192,7 @@ TCP Client-Server nümunəsi:
 
 using System.Net;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Text;
 #region TCP code 
 //#region Listener
@@ -512,12 +513,228 @@ Burada Listener classına ehtiyyac duyulmur çünki UdpClient həm göndərmək 
 /*
 
 
+                                                                                    HTTP 
+
+HTTP - (HyperText Transfer Protocol) - Web səhifələrin brauzer və server arasında ötürülməsi üçün əsas protokoldur. Bu protokolun əsas məqsədi web səhifələrin yüklənməsini təmin etməkdir.
+HTTP 80-ci portu istifadə edir. HTTP protokolu stateless-dir yəni hər sorğu müstəqildir və əvvəlki sorğularla əlaqəsi yoxdur.
+HTTP TCP üzərində işləyir və məlumatları açıq mətndə ötürür. Bu səbəbdən HTTP istifadə edərkən məlumatların təhlükəsizliyi təmin edilmir.
+
+HTTPS - (HTTP Secure) - HTTP-nin şifrələnmiş versiyasıdır. Məlumatların təhlükəsiz ötürülməsini təmin edir. HTTPS 443-cü portu istifadə edir.
+HTTPS TCP/UDP üzərində işləyir və məlumatları SSL/TLS vasitəsilə şifrələyir. Bu səbəbdən HTTPS istifadə edərkən məlumatların təhlükəsizliyi təmin edilir.
+
+HTTP iki hissədən ibarətdir. Request və Response.
+
+Request - İstək - Bu hissə brauzerdən serverə göndərilən məlumatları ehtiva edir. Request hissəsi aşağıdakı elementlərdən ibarətdir:
+
+1. Request Line - İstək sətiri - Bu sətir HTTP metodunu, URL-i və HTTP versiyasını ehtiva edir. Məsələn, GET /index.html HTTP/1.1
+Burada methodlar var ki, bunlar vasitəsilə biz serverə nə etmək istədiyimizi bildiririk.
+1. GET - Bu metod serverdən məlumatları əldə etmək üçün istifadə olunur. Məsələn, bir veb səhifəni yükləmək üçün GET metodu istifadə olunur.
+2. POST - Bu metod serverə məlumat göndərmək üçün istifadə olunur. Məsələn, bir formu doldurub göndərmək üçün POST metodu istifadə olunur.
+3. PUT - Bu metod serverdə mövcud olan məlumatları yeniləmək üçün istifadə olunur. Məsələn, bir istifadəçi profilini yeniləmək üçün PUT metodu istifadə olunur.
+4. DELETE - Bu metod serverdə mövcud olan məlumatları silmək üçün istifadə olunur. Məsələn, bir istifadəçi hesabını silmək üçün DELETE metodu istifadə olunur.
+5. HEAD - Bu metod serverdən yalnız başlıqları əldə etmək üçün istifadə olunur. Məsələn, bir faylın mövcud olub-olmadığını yoxlamaq üçün HEAD metodu istifadə olunur.
+6. OPTIONS - Bu metod serverin dəstəklədiyi HTTP metodlarını əldə etmək üçün istifadə olunur. Məsələn, bir resursun hansı metodlarla işlədiyini yoxlamaq üçün OPTIONS metodu istifadə olunur.
+7. PATCH - Bu metod serverdə mövcud olan məlumatların bir hissəsini yeniləmək üçün istifadə olunur. Məsələn, bir istifadəçi profilinin yalnız bəzi sahələrini yeniləmək üçün PATCH metodu istifadə olunur.
+8. CONNECT - Bu metod serverə bir tunel yaratmaq üçün istifadə olunur. Məsələn, HTTPS bağlantısı yaratmaq üçün CONNECT metodu istifadə olunur.
+
+2. Headers - Başlıqlar - Bu hissə əlavə məlumatları ehtiva edir. Məsələn, User-Agent, Accept, Host və s. Burada qəbul edən serverə əlavə məlumatlar ötürülür.
+Məsələn qısa bir nümunə:
+Host: www.example.com - Bu başlıq serverə hansı domenə müraciət edildiyini bildirir.
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9 - Bu başlıq serverə hansı növ məzmunun qəbul edildiyini bildirir.
+Accept - Language: en-US - Bu başlıq serverə hansı dilin üstünlük verildiyini bildirir.
+Accept - Encoding: gzip, deflate - Bu başlıq serverə hansı sıxılma alqoritmlərinin qəbul edildiyini bildirir.
+User - Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 - Bu başlıq serverə istifadəçinin brauzer və əməliyyat sistemi haqqında məlumat verir.
+Content-Length: 35 - Bu başlıq serverə göndərilən məlumatın uzunluğunu bildirir.
+
+Bu hissədə biz Accept: text/html,application/xhtml+xml,application/xml;q=0.9  bu cür mesajla qarşılaşırıq ki burada serverin hansı növ məlumatı qəbul etdiyini bildirir. 
+Və bu tiplər Media Type və ya MIME Type adlanır. Media Type - Məlumat növü - Bu, internet üzərindən ötürülən məlumatların formatını müəyyən edən standartdır. 
+Syntax - type/subtype - Burada type əsas növü, subtype isə alt növü göstərir. Yəni text/html - burada text əsas növü, html isə alt növüdür.
+Məsələn, ən çox istifadə olunan Media Type-lar:
+.sec - audio/sec - audio faylları üçün
+.avi - video/x-msvideo - video faylları üçün
+.jpg - image/jpeg - şəkil faylları üçün
+.png - image/png - şəkil faylları üçün
+.gif - image/gif - şəkil faylları üçün
+.css - text/css - CSS faylları üçün
+.js - application/javascript - JavaScript faylları üçün
+.json - application/json - JSON faylları üçün
+.xml - application/xml - XML faylları üçün
+.plain - text/plain - sadə mətn faylları üçün
+.html - text/html - HTML faylları üçün və digərləri.
+
+3. Body - Bədən - Bu hissə əlavə məlumatları ehtiva edir. Məsələn, POST sorğularında form məlumatları bu hissədə olur. Yəni bu hissə sorğu ilə birlikdə göndərilən məlumatları ehtiva edir.
+Burada göndərilən data key-value cütlükləri şəklində olur. Məsələn, username=admin&password=123456
+
+
+Response - Cavab - Bu hissə serverdən brauzerə göndərilən məlumatları ehtiva edir. Response hissəsi aşağıdakı elementlərdən ibarətdir:
+
+1. Status Line - Status sətiri - Bu sətir HTTP versiyasını, status kodunu və status mesajını ehtiva edir. Məsələn, HTTP/1.1 200 OK
+*/
+#region Status
+/*
+Status - Vəziyyət - Bu, serverin sorğuya necə cavab verdiyini göstərən üçrəqəmli koddur. Status kodları beş əsas kateqoriyaya bölünür:
+1. 1xx - Informasiya kodları(Informational) - Bu kodlar sorğunun qəbul edildiyini və işlənməyə davam edildiyini göstərir. Məsələn, 100 Continue, 101 Switching Protocols.
+100 - Continue - Bu kod serverin sorğunu qəbul etdiyini və işləməyə başladığını göstərir. Bu, müştəriyə sorğunun davam etdirilməsi üçün siqnal verir.
+101 - Switching Protocols - Bu kod serverin sorğunu qəbul etdiyini və işləməyə başladığını göstərir. Bu, müştəriyə sorğunun davam etdirilməsi üçün siqnal verir.
+102 - Processing - Bu kod serverin sorğunu qəbul etdiyini və işləməyə başladığını göstərir. Bu, müştəriyə sorğunun davam etdirilməsi üçün siqnal verir.
+103 - Early Hints - Bu kod serverin sorğunu qəbul etdiyini və işləməyə başladığını göstərir. Bu, müştəriyə sorğunun davam etdirilməsi üçün siqnal verir.
+
+2. 2xx - Uğur kodları(Success) - Bu kodlar sorğunun uğurla yerinə yetirildiyini göstərir. Məsələn, 200 OK, 201 Created, 204 No Content.
+200 - OK - Bu kod sorğunun uğurla yerinə yetirildiyini göstərir. Məsələn, bir veb səhifə uğurla yüklənibsə, server 200 OK cavabını göndərir.
+201 - Created - Bu kod sorğunun uğurla yerinə yetirildiyini və yeni bir resursun yaradıldığını göstərir. Məsələn, bir istifadəçi uğurla yaradılıbsa, server 201 Created cavabını göndərir.
+202- Accepted - Bu kod sorğunun qəbul edildiyini, lakin hələ tam yerinə yetirilmədiyini göstərir. Məsələn, bir işin növbəyə alındığını göstərmək üçün istifadə olunur.
+203 - Non-Authoritative Information - Bu kod sorğunun uğurla yerinə yetirildiyini, lakin cavabın orijinal serverdən gəlmədiyini göstərir. Məsələn, bir proxy server vasitəsilə əldə edilən məlumatlar üçün istifadə olunur.
+205- Reset Content - Bu kod sorğunun uğurla yerinə yetirildiyini və müştərinin formu sıfırlaması lazım olduğunu göstərir. Məsələn, bir form uğurla göndərildikdən sonra istifadəçiyə formu təmizləməsi üçün siqnal verir.
+206 - Partial Content - Bu kod sorğunun uğurla yerinə yetirildiyini və yalnız sorğunun bir hissəsinin göndərildiyini göstərir. Məsələn, böyük faylların hissə-hissə yüklənməsi üçün istifadə olunur.
+207 - Multi-Status - Bu kod sorğunun uğurla yerinə yetirildiyini və bir neçə statusun olduğunu göstərir. Məsələn, WebDAV əməliyyatları üçün istifadə olunur.
+208 - Already Reported - Bu kod sorğunun uğurla yerinə yetirildiyini və resursun artıq hesabat verildiyini göstərir. Məsələn, WebDAV əməliyyatları üçün istifadə olunur.
+226 - IM Used - Bu kod sorğunun uğurla yerinə yetirildiyini və serverin IM (Instance Manipulation) istifadə etdiyini göstərir. Məsələn, HTTP Delta Encoding üçün istifadə olunur.
+
+3. 3xx - Yönləndirmə kodları(Redirection) - Bu kodlar əlavə hərəkətlərin lazım olduğunu göstərir. Məsələn, 301 Moved Permanently, 302 Found, 304 Not Modified.
+300 - Multiple Choices - Bu kod sorğunun bir neçə mümkün cavabı olduğunu göstərir. Məsələn, bir resursun bir neçə versiyası varsa, server 300 Multiple Choices cavabını göndərir.
+301 - Moved Permanently - Bu kod sorğunun daimi olaraq yeni bir URL-ə yönləndirildiyini göstərir. Məsələn, bir veb səhifə daimi olaraq yeni bir URL-ə köçürüldükdə, server 301 Moved Permanently cavabını göndərir.
+302 - Found - Bu kod sorğunun müvəqqəti olaraq yeni bir URL-ə yönləndirildiyini göstərir. Məsələn, bir veb səhifə müvəqqəti olaraq yeni bir URL-ə köçürüldükdə, server 302 Found cavabını göndərir.
+303 - See Other - Bu kod sorğunun başqa bir URL-ə yönləndirildiyini göstərir. Məsələn, bir POST sorğusundan sonra istifadəçini başqa bir səhifəyə yönləndirmək üçün istifadə olunur.
+304 - Not Modified - Bu kod sorğunun uğurla yerinə yetirildiyini, lakin resursun dəyişmədiyini göstərir. Məsələn, brauzer önbellekte saxlanılan bir resursu yenidən yükləmək istədikdə, server 304 Not Modified cavabını göndərir.
+305 - Use Proxy - Bu kod sorğunun bir proxy server vasitəsilə yerinə yetirilməsi lazım olduğunu göstərir. Məsələn, müəyyən resurslara yalnız proxy vasitəsilə daxil olmaq mümkündürsə, server 305 Use Proxy cavabını göndərir.
+306 - Unused - Bu kod artıq istifadə olunmur və gələcəkdə istifadə edilməyəcəkdir.
+307 - Temporary Redirect - Bu kod sorğunun müvəqqəti olaraq yeni bir URL-ə yönləndirildiyini göstərir. Məsələn, bir veb səhifə müvəqqəti olaraq yeni bir URL-ə köçürüldükdə, server 307 Temporary Redirect cavabını göndərir.
+308 - Permanent Redirect - Bu kod sorğunun daimi olaraq yeni bir URL-ə yönləndirildiyini göstərir. Məsələn, bir veb səhifə daimi olaraq yeni bir URL-ə köçürüldükdə, server 308 Permanent Redirect cavabını göndərir.
+
+4. 4xx - Müştəri səhvi kodları(Client Error) - Bu kodlar sorğuda səhv olduğunu göstərir. Məsələn, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found.
+400 - Bad Request - Bu kod sorğunun düzgün olmadığını göstərir. Məsələn, sintaksis səhvləri və ya düzgün olmayan parametrlər varsa, server 400 Bad Request cavabını göndərir.
+401 - Unauthorized - Bu kod sorğunun icazəsiz olduğunu göstərir. Məsələn, istifadəçi autentifikasiya olunmayıbsa, server 401 Unauthorized cavabını göndərir.
+402 - Payment Required - Bu kod hələ geniş istifadə olunmur və gələcəkdə istifadə edilə bilər.
+403 - Forbidden - Bu kod sorğunun qadağan edildiyini göstərir. Məsələn, istifadəçi müəyyən resursa daxil olmaq icazəsi yoxdursa, server 403 Forbidden cavabını göndərir.
+404 - Not Found - Bu kod sorğunun tapılmadığını göstərir. Məsələn, tələb olunan resurs mövcud deyilsə, server 404 Not Found cavabını göndərir.
+405 - Method Not Allowed - Bu kod sorğunun istifadə etdiyi metodun qadağan edildiyini göstərir. Məsələn, bir resurs yalnız GET metodu ilə əldə edilə bilərsə, server 405 Method Not Allowed cavabını göndərir.
+406 - Not Acceptable - Bu kod sorğunun qəbul edilə bilmədiyini göstərir. Məsələn, müştərinin qəbul etdiyi media növü serverdə mövcud deyilsə, server 406 Not Acceptable cavabını göndərir.
+407 - Proxy Authentication Required - Bu kod sorğunun proxy server vasitəsilə autentifikasiya olunması lazım olduğunu göstərir. Məsələn, müəyyən resurslara yalnız proxy vasitəsilə daxil olmaq mümkündürsə, server 407 Proxy Authentication Required cavabını göndərir.
+408 - Request Timeout - Bu kod sorğunun vaxtının bitdiyini göstərir. Məsələn, müştəri sorğunu çox uzun müddət ərzində göndərməyibsə, server 408 Request Timeout cavabını göndərir.
+409 - Conflict - Bu kod sorğunun serverdə mövcud olan resursla ziddiyyət təşkil etdiyini göstərir. Məsələn, eyni adda iki resurs yaratmağa çalışdıqda, server 409 Conflict cavabını göndərir.
+410 - Gone - Bu kod sorğunun daimi olaraq mövcud olmadığını göstərir. Məsələn, bir resurs artıq mövcud deyilsə, server 410 Gone cavabını göndərir.
+411 - Length Required - Bu kod sorğunun Content-Length başlığının tələb olunduğunu göstərir. Məsələn, server müəyyən resurslara daxil olmaq üçün Content-Length başlığını tələb edirsə, server 411 Length Required cavabını göndərir.
+412 - Precondition Failed - Bu kod sorğunun əvvəlcədən müəyyən edilmiş şərtləri ödəmədiyini göstərir. Məsələn, müştəri If-Match başlığını istifadə edərək resursun müəyyən bir versiyasını tələb edirsə və resursun versiyası uyğun deyilsə, server 412 Precondition Failed cavabını göndərir.
+413 - Payload Too Large - Bu kod sorğunun çox böyük olduğunu göstərir. Məsələn, müştəri serverin qəbul edə biləcəyindən daha böyük bir fayl göndərməyə çalışırsa, server 413 Payload Too Large cavabını göndərir.
+414 - URI Too Long - Bu kod sorğunun URI-nin çox uzun olduğunu göstərir. Məsələn, müştəri çox uzun bir URL göndərməyə çalışırsa, server 414 URI Too Long cavabını göndərir.
+415 - Unsupported Media Type - Bu kod sorğunun istifadə etdiyi media növünün server tərəfindən dəstəklənmədiyini göstərir. Məsələn, müştəri serverin qəbul edə bilmədiyi bir media növü göndərməyə çalışırsa, server 415 Unsupported Media Type cavabını göndərir.
+416 - Range Not Satisfiable - Bu kod sorğunun tələb etdiyi aralığın mövcud olmadığını göstərir. Məsələn, müştəri mövcud olmayan bir faylın müəyyən bir hissəsini tələb edirsə, server 416 Range Not Satisfiable cavabını göndərir.
+417 - Exception Failed - Bu kod sorğunun gözlənilən şərtləri ödəmədiyini göstərir. Məsələn, müştəri serverin gözlədiyi bir başlıq və ya parametri göndərməyibsə, server 417 Expectation Failed cavabını göndərir.
+418 - I'm a teapot - Bu kod HTTP protokolunun bir hissəsi olaraq yaradılmışdır, lakin real dünyada istifadə edilmir. Bu kod 1998-ci ildə April Fools' Day üçün yaradılmışdır və "Mən bir çaynikəm" mənasını verir.
+421 - Misdirected Request - Bu kod sorğunun düzgün serverə yönləndirilmədiyini göstərir. Məsələn, müştəri bir serverə qoşulmaq istədikdə, lakin server bu sorğunu qəbul edə bilmirsə, server 421 Misdirected Request cavabını göndərir.
+422 - Unprocessable Entity - Bu kod sorğunun düzgün formatda olduğunu, lakin məntiqi səhvlər ehtiva etdiyini göstərir. Məsələn, müştəri serverə düzgün formatda bir JSON göndərsə də, JSON-un məzmunu server tərəfindən işlənə bilməzsə, server 422 Unprocessable Entity cavabını göndərir.
+423 - Locked - Bu kod sorğunun tələb etdiyi resursun kilidləndiyini göstərir. Məsələn, müştəri bir faylı redaktə etməyə çalışırsa, lakin fayl başqa bir istifadəçi tərəfindən kilidlənibsə, server 423 Locked cavabını göndərir.
+424 - Failed Dependency - Bu kod sorğunun tələb etdiyi əməliyyatın başqa bir əməliyyata bağlı olduğunu göstərir və həmin əməliyyat uğursuz olubsa, server 424 Failed Dependency cavabını göndərir.
+425 - Too Early - Bu kod sorğunun çox erkən olduğunu göstərir. Məsələn, müştəri serverin hazır olmadığı bir əməliyyatı yerinə yetirməyə çalışırsa, server 425 Too Early cavabını göndərir.
+426 - Upgrade Required - Bu kod sorğunun daha yüksək bir protokol versiyasına yüksəldilməsini tələb edir. Məsələn, müştəri HTTP/1.1 istifadə edirsə və server yalnız HTTP/2-ni dəstəkləyirsə, server 426 Upgrade Required cavabını göndərir.
+428 - Precondition Required - Bu kod sorğunun əvvəlcədən müəyyən edilmiş şərtləri ödəməsini tələb edir. Məsələn, server müəyyən resurslara daxil olmaq üçün müştərinin If-Match başlığını istifadə etməsini tələb edirsə, server 427 Precondition Required cavabını göndərir.
+429 - Too Many Requests - Bu kod müştərinin çox sayda sorğu göndərdiyini göstərir və serverin müvəqqəti olaraq müştərinin sorğularını qəbul etmədiyini bildirir. Məsələn, bir API-ə çox sayda sorğu göndərildikdə, server 429 Too Many Requests cavabını göndərir.
+431 - Request Header Fields Too Large - Bu kod sorğunun başlıq sahələrinin çox böyük olduğunu göstərir. Məsələn, müştəri çox sayda və ya çox böyük başlıq sahələri göndərməyə çalışırsa, server 430 Request Header Fields Too Large cavabını göndərir.
+451 - Unavailable For Legal Reasons - Bu kod sorğunun hüquqi səbəblərdən mövcud olmadığını göstərir. Məsələn, bir resurs müəyyən bir ölkədə qanuni olaraq mövcud deyilsə, server 451 Unavailable For Legal Reasons cavabını göndərir.
+499 - Client Closed Request - Bu kod müştərinin sorğunu bağladığını göstərir. Məsələn, müştəri sorğunu göndərdikdən sonra əlaqəni kəsərsə, server 499 Client Closed Request cavabını göndərir.
+
+5. 5xx - Server səhvi kodları(Server Error) - Bu kodlar serverdə səhv olduğunu göstərir. Məsələn, 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable.
+500 - Internal Server Error - Bu kod serverdə gözlənilməz bir səhv olduğunu göstərir. Məsələn, serverdə proqramlaşdırma səhvləri və ya resurs çatışmazlığı varsa, server 500 Internal Server Error cavabını göndərir.
+501 - Not Implemented - Bu kod serverin sorğunun tələb etdiyi funksiyanı dəstəkləmədiyini göstərir. Məsələn, server müəyyən bir HTTP metodunu dəstəkləmirsə, server 501 Not Implemented cavabını göndərir.
+502 - Bad Gateway - Bu kod serverin başqa bir serverdən düzgün cavab ala bilmədiyini göstərir. Məsələn, bir proxy server vasitəsilə sorğu göndərildikdə və proxy server arxa planda olan serverdən düzgün cavab ala bilmirsə, server 502 Bad Gateway cavabını göndərir.
+503 - Service Unavailable - Bu kod serverin müvəqqəti olaraq mövcud olmadığını göstərir. Məsələn, server texniki xidmət və ya yüksək yüklənmə səbəbindən müvəqqəti olaraq mövcud deyilsə, server 503 Service Unavailable cavabını göndərir.
+504 - Gateway Timeout - Bu kod serverin başqa bir serverdən cavab ala bilmədiyini göstərir. Məsələn, bir proxy server vasitəsilə sorğu göndərildikdə və proxy server arxa planda olan serverdən cavab ala bilmirsə, server 504 Gateway Timeout cavabını göndərir.
+505 - HTTP Version Not Supported - Bu kod serverin sorğunun tələb etdiyi HTTP versiyasını dəstəkləmədiyini göstərir. Məsələn, müştəri HTTP/2 istifadə edirsə və server yalnız HTTP/1.1-i dəstəkləyirsə, server 505 HTTP Version Not Supported cavabını göndərir.
+507 - Insufficient Storage - Bu kod serverin sorğunu yerinə yetirmək üçün kifayət qədər yaddaşa malik olmadığını göstərir. Məsələn, serverdə yaddaş çatışmazlığı varsa, server 507 Insufficient Storage cavabını göndərir.
+508 - Loop Detected - Bu kod serverin sorğunu yerinə yetirərkən sonsuz dövrə düşdüyünü göstərir. Məsələn, bir WebDAV əməliyyatı sonsuz dövrə düşərsə, server 508 Loop Detected cavabını göndərir.
+510 - Not Extended - Bu kod sorğunun əlavə genişləndirmələr tələb etdiyini göstərir. Məsələn, müştəri serverin tələb etdiyi əlavə başlıqları və ya parametrləri göndərməyibsə, server 510 Not Extended cavabını göndərir.
+511 - Network Authentication Required - Bu kod sorğunun şəbəkə autentifikasiyası tələb etdiyini göstərir. Məsələn, müştəri müəyyən bir şəbəkəyə daxil olmaq üçün autentifikasiya olunmalıdırsa, server 511 Network Authentication Required cavabını göndərir.
+599 - Network Connect Timeout Error - Bu kod serverin şəbəkə bağlantısında vaxt aşımı olduğunu göstərir. Məsələn, server şəbəkə bağlantısını qura bilmirsə, server 599 Network Connect Timeout Error cavabını göndərir.
+*/
+#endregion
+/*
+2. Headers - Başlıqlar - Bu hissə əlavə məlumatları ehtiva edir. Məsələn, Content-Type, Content-Length, Server və s. Burada serverdən gələn əlavə məlumatlar ötürülür.
+Date: Mon, 27 Nov 2023 12:00:00 GMT - Bu başlıq serverin cavabı göndərdiyi tarixi və vaxtı bildirir.
+Server: Apache/2.4.41 (Ubuntu) - Bu başlıq serverin proqram təminatı və versiyasını bildirir.
+Last-Modified: Mon, 27 Nov 2023 10:00:00 GMT - Bu başlıq resursun son dəyişdirilmə tarixini bildirir.
+ETag: "5d8c72a5-3f6-4d8b-9f6-3f6c72a5e3f6" - Bu başlıq resursun unikal identifikatorunu bildirir.
+Accept-Ranges: bytes - Bu başlıq serverin byte aralıqlarını dəstəklədiyini bildirir.
+Content-Length: 3495 - Bu başlıq serverin göndərdiyi məlumatın uzunluğunu bildirir.
+Connection: keep-alive - Bu başlıq serverin əlaqəni açıq saxladığını bildirir.
+Content-Type: text/html; charset=UTF-8 - Bu başlıq serverin göndərdiyi məlumatın növünü və kodlaşdırmasını bildirir.
+3. Body - Bədən - Bu hissə serverdən gələn əsas məlumatları ehtiva edir. Məsələn, HTML sənədləri, şəkillər, videolar və s. Yəni bu hissə cavab ilə birlikdə göndərilən məlumatları ehtiva edir.
+
+
+İndi gəlin code example-a baxaq:
+                                                                            HTTP code example:
+*/
+#region Deprecated classes
+
+//var client  = new WebClient();
+// Deprecated classes - Köhnəlmiş classlardır ki bu classlar artıq istifadə olunmur və gələcəkdə istifadə edilməyəcəkdir. Amma aktiv olma səbəbləri bundadır ki, bəzi köhnə sistemlərdə bu classlar istifadə olunur və
+// onlar hələ də işlək vəziyyətdədirlər. Amma yeni layihələrdə bu classlardan istifadə etmək tövsiyə olunmur.
+
+#endregion
+
+
+#region HTTP Client
+
+var client = new HttpClient(); // HttpClient obyektini yaradırıq Bu obyekt daxilində lazım olan metodlar mövcuddur ki, bu metodlar vasitəsilə biz HTTP sorğuları göndərə və cavabları ala bilərik.
+var requestMessage = new HttpRequestMessage // HttpRequestMessage obyektini yaradırıq Bu obyekt daxilində HTTP sorğusunun bütün elementləri mövcuddur.
+{
+    Method = HttpMethod.Get, // Sorğu metodunu təyin edirik (GET, POST, PUT, DELETE və s.)
+    RequestUri = new Uri("https://google.com") // Sorğu URL-ni təyin edirik
+};
+
+requestMessage.Headers.Add("Accept", "text/html"); // Başlıqları əlavə edirik (məsələn, Accept, User-Agent və s.))
+
+var response = await client.SendAsync(requestMessage); // Sorğunu göndəririk və cavabı alırıq (asenkron metod olduğu üçün await istifadə edirik)
+                                                       // Burada gördüyümüz SendAsync methodu asinxron methoddur amma requestMessage daxilində methodu təyin etdiyimizə görə hansı methoddan istifadə edəcəyimizi bilirik və ona uyğun olaraq sorğunu göndərir. və
+                                                       // SendAsync yerinə istifadə olunan methoda uyğun Method yazıla bilər məsələn: GetAsync, PostAsync, PutAsync, DeleteAsync və s. Məsələn, əgər method Post olsaydı onda PostAsync istifadə olunacaqdı.
+                                                       // Burada bizə HttpResponseMessage obyekt qaytarılır ki, bu obyekt daxilində cavabın bütün elementləri mövcuddur.
+
+//Console.WriteLine(response); // Cavabı ekrana yazdırırıq (status kodu, başlıqlar və s.)
+//Console.WriteLine(response.Headers); // Cavabın başlıqlarını ekrana yazdırırıq
+//Console.WriteLine(response.RequestMessage); // Göndərilən sorğunu ekrana yazdırırıq
+//Console.WriteLine(response.StatusCode); // Cavabın status kodunu ekrana yazdırırıq (məsələn, 200 OK, 404 Not Found və s.)
+//Console.WriteLine(response.Content); // Cavabın məzmununu ekrana yazdırırıq (məsələn, HTML sənədi, JSON və s.)
+
+#endregion
+#region Listener side
+var listener = new HttpListener(); // HttpListener obyektini yaradırıq Bu obyekt daxilində HTTP serverin bütün funksiyaları mövcuddur.
+listener.Prefixes.Add("http://localhost:27001/"); // Serverin qulaq asacağı ünvanı əlavə edirik (məsələn, http://localhost:27001/)
+listener.Start(); // Serveri işə salırıq
+
+while (true)
+{
+    var context = listener.GetContext(); // Yeni sorğunu qəbul edirik (bloklayıcı metod olduğu üçün sorğu gələnə qədər gözləyir)
+    // Burada aldığımız HttpListenerContext obyektidir ki, bu obyekt daxilində request və response obyektləri mövcuddur. və biz bu obyektlər vasitəsilə sorğunu oxuya və cavab yaza bilərik.
+    var request = context.Request; // Sorğunu əldə edirik
+    var responseL = context.Response; // Cavabı əldə edirik
+    Console.WriteLine(request.RawUrl); // Sorğunun saf URL-ni ekrana yazdırırıq (buraya sorğu ilə birlikdə göndərilən parametrlər də daxildir) buda query string adlanır.
+    // Syntax: (?key1=value1&key2=value2&....//)  davam edir. &(Ampersand) işarəsi ilə ayrılır.
+    // Indi gəlin baxaq görək bu dataları necə harada istifadə edə bilərik.
+    Console.WriteLine(request.QueryString); // Burada biz class alırıq ki, bu class daxilində bizə göndərilən bütün parametrlər mövcuddur.
+    foreach (var key in request.QueryString.AllKeys) // Bütün parametrləri dövr edirik
+    {
+        Console.WriteLine($"{key}: {request.QueryString[key]}"); // Hər bir parametrin adını və dəyərini ekrana yazdırırıq
+    }
+
+    responseL.AddHeader("Content=Type", "text/plain");
+    StreamWriter writer = new StreamWriter(responseL.OutputStream);
+    var login = request.QueryString["login"];
+    //writer.Write($"Welcome {login}");
+    // Gəlin indi HTML code göndərək baxaq
+    writer.Write($"<h1 style='color:blue'>Welcome {login}</h1>");// HTML code göndəririk Amma hal hazırda
+                                                                 // brauzer bunu HTML kimi qəbul etmir çünki biz başlıqda Content-Type: text/plain göndərmişik.
+                                                                 // Yəni məlumatın növü plain text-dir. Amma biz heçnə yazmasaqda default olaraq text/html göndərilir.
+    writer.Close(); // Cavabı yazırıq və axını bağlayırıq ki, bu zaman cavab müştəriyə göndərilir
+
+}
+
+
+#endregion
 
 
 
 
 
-
+/*
 
 
 

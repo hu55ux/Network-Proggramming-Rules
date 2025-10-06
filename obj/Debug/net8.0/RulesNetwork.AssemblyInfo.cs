@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RulesNetwork")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6debbf9dae89b7898a750e52322bb1294fe9e66b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bcdd2628bc1aa64777a2a919dd603cb1b0e10de5")]
 [assembly: System.Reflection.AssemblyProductAttribute("RulesNetwork")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RulesNetwork")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
