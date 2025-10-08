@@ -674,70 +674,329 @@ Content-Type: text/html; charset=UTF-8 - Bu başlıq serverin göndərdiyi məlu
 
 #region HTTP Client
 
-var client = new HttpClient(); // HttpClient obyektini yaradırıq Bu obyekt daxilində lazım olan metodlar mövcuddur ki, bu metodlar vasitəsilə biz HTTP sorğuları göndərə və cavabları ala bilərik.
-var requestMessage = new HttpRequestMessage // HttpRequestMessage obyektini yaradırıq Bu obyekt daxilində HTTP sorğusunun bütün elementləri mövcuddur.
-{
-    Method = HttpMethod.Get, // Sorğu metodunu təyin edirik (GET, POST, PUT, DELETE və s.)
-    RequestUri = new Uri("https://google.com") // Sorğu URL-ni təyin edirik
-};
+//var client = new HttpClient(); // HttpClient obyektini yaradırıq Bu obyekt daxilində lazım olan metodlar mövcuddur ki, bu metodlar vasitəsilə biz HTTP sorğuları göndərə və cavabları ala bilərik.
+//var requestMessage = new HttpRequestMessage // HttpRequestMessage obyektini yaradırıq Bu obyekt daxilində HTTP sorğusunun bütün elementləri mövcuddur.
+//{
+//    Method = HttpMethod.Get, // Sorğu metodunu təyin edirik (GET, POST, PUT, DELETE və s.)
+//    RequestUri = new Uri("https://google.com") // Sorğu URL-ni təyin edirik
+//};
 
-requestMessage.Headers.Add("Accept", "text/html"); // Başlıqları əlavə edirik (məsələn, Accept, User-Agent və s.))
+//requestMessage.Headers.Add("Accept", "text/html"); // Başlıqları əlavə edirik (məsələn, Accept, User-Agent və s.))
 
-var response = await client.SendAsync(requestMessage); // Sorğunu göndəririk və cavabı alırıq (asenkron metod olduğu üçün await istifadə edirik)
-                                                       // Burada gördüyümüz SendAsync methodu asinxron methoddur amma requestMessage daxilində methodu təyin etdiyimizə görə hansı methoddan istifadə edəcəyimizi bilirik və ona uyğun olaraq sorğunu göndərir. və
-                                                       // SendAsync yerinə istifadə olunan methoda uyğun Method yazıla bilər məsələn: GetAsync, PostAsync, PutAsync, DeleteAsync və s. Məsələn, əgər method Post olsaydı onda PostAsync istifadə olunacaqdı.
-                                                       // Burada bizə HttpResponseMessage obyekt qaytarılır ki, bu obyekt daxilində cavabın bütün elementləri mövcuddur.
+//var response = await client.SendAsync(requestMessage); // Sorğunu göndəririk və cavabı alırıq (asenkron metod olduğu üçün await istifadə edirik)
+//                                                       // Burada gördüyümüz SendAsync methodu asinxron methoddur amma requestMessage daxilində methodu təyin etdiyimizə görə hansı methoddan istifadə edəcəyimizi bilirik və ona uyğun olaraq sorğunu göndərir. və
+//                                                       // SendAsync yerinə istifadə olunan methoda uyğun Method yazıla bilər məsələn: GetAsync, PostAsync, PutAsync, DeleteAsync və s. Məsələn, əgər method Post olsaydı onda PostAsync istifadə olunacaqdı.
+//                                                       // Burada bizə HttpResponseMessage obyekt qaytarılır ki, bu obyekt daxilində cavabın bütün elementləri mövcuddur.
 
-//Console.WriteLine(response); // Cavabı ekrana yazdırırıq (status kodu, başlıqlar və s.)
-//Console.WriteLine(response.Headers); // Cavabın başlıqlarını ekrana yazdırırıq
-//Console.WriteLine(response.RequestMessage); // Göndərilən sorğunu ekrana yazdırırıq
-//Console.WriteLine(response.StatusCode); // Cavabın status kodunu ekrana yazdırırıq (məsələn, 200 OK, 404 Not Found və s.)
-//Console.WriteLine(response.Content); // Cavabın məzmununu ekrana yazdırırıq (məsələn, HTML sənədi, JSON və s.)
+////Console.WriteLine(response); // Cavabı ekrana yazdırırıq (status kodu, başlıqlar və s.)
+////Console.WriteLine(response.Headers); // Cavabın başlıqlarını ekrana yazdırırıq
+////Console.WriteLine(response.RequestMessage); // Göndərilən sorğunu ekrana yazdırırıq
+////Console.WriteLine(response.StatusCode); // Cavabın status kodunu ekrana yazdırırıq (məsələn, 200 OK, 404 Not Found və s.)
+////Console.WriteLine(response.Content); // Cavabın məzmununu ekrana yazdırırıq (məsələn, HTML sənədi, JSON və s.)
 
 #endregion
 #region Listener side
-var listener = new HttpListener(); // HttpListener obyektini yaradırıq Bu obyekt daxilində HTTP serverin bütün funksiyaları mövcuddur.
-listener.Prefixes.Add("http://localhost:27001/"); // Serverin qulaq asacağı ünvanı əlavə edirik (məsələn, http://localhost:27001/)
-listener.Start(); // Serveri işə salırıq
+//var listener = new HttpListener(); // HttpListener obyektini yaradırıq Bu obyekt daxilində HTTP serverin bütün funksiyaları mövcuddur.
+//listener.Prefixes.Add("http://localhost:27001/"); // Serverin qulaq asacağı ünvanı əlavə edirik (məsələn, http://localhost:27001/)
+//listener.Start(); // Serveri işə salırıq
 
-while (true)
-{
-    var context = listener.GetContext(); // Yeni sorğunu qəbul edirik (bloklayıcı metod olduğu üçün sorğu gələnə qədər gözləyir)
-    // Burada aldığımız HttpListenerContext obyektidir ki, bu obyekt daxilində request və response obyektləri mövcuddur. və biz bu obyektlər vasitəsilə sorğunu oxuya və cavab yaza bilərik.
-    var request = context.Request; // Sorğunu əldə edirik
-    var responseL = context.Response; // Cavabı əldə edirik
-    Console.WriteLine(request.RawUrl); // Sorğunun saf URL-ni ekrana yazdırırıq (buraya sorğu ilə birlikdə göndərilən parametrlər də daxildir) buda query string adlanır.
-    // Syntax: (?key1=value1&key2=value2&....//)  davam edir. &(Ampersand) işarəsi ilə ayrılır.
-    // Indi gəlin baxaq görək bu dataları necə harada istifadə edə bilərik.
-    Console.WriteLine(request.QueryString); // Burada biz class alırıq ki, bu class daxilində bizə göndərilən bütün parametrlər mövcuddur.
-    foreach (var key in request.QueryString.AllKeys) // Bütün parametrləri dövr edirik
-    {
-        Console.WriteLine($"{key}: {request.QueryString[key]}"); // Hər bir parametrin adını və dəyərini ekrana yazdırırıq
-    }
+//while (true)
+//{
+//    var context = listener.GetContext(); // Yeni sorğunu qəbul edirik (bloklayıcı metod olduğu üçün sorğu gələnə qədər gözləyir)
+//    // Burada aldığımız HttpListenerContext obyektidir ki, bu obyekt daxilində request və response obyektləri mövcuddur. və biz bu obyektlər vasitəsilə sorğunu oxuya və cavab yaza bilərik.
+//    var request = context.Request; // Sorğunu əldə edirik
+//    var responseL = context.Response; // Cavabı əldə edirik
+//    Console.WriteLine(request.RawUrl); // Sorğunun saf URL-ni ekrana yazdırırıq (buraya sorğu ilə birlikdə göndərilən parametrlər də daxildir) buda query string adlanır.
+//    // Syntax: (?key1=value1&key2=value2&....//)  davam edir. &(Ampersand) işarəsi ilə ayrılır.
+//    // Indi gəlin baxaq görək bu dataları necə harada istifadə edə bilərik.
+//    Console.WriteLine(request.QueryString); // Burada biz class alırıq ki, bu class daxilində bizə göndərilən bütün parametrlər mövcuddur.
+//    foreach (var key in request.QueryString.AllKeys) // Bütün parametrləri dövr edirik
+//    {
+//        Console.WriteLine($"{key}: {request.QueryString[key]}"); // Hər bir parametrin adını və dəyərini ekrana yazdırırıq
+//    }
 
-    responseL.AddHeader("Content=Type", "text/plain");
-    StreamWriter writer = new StreamWriter(responseL.OutputStream);
-    var login = request.QueryString["login"];
-    //writer.Write($"Welcome {login}");
-    // Gəlin indi HTML code göndərək baxaq
-    writer.Write($"<h1 style='color:blue'>Welcome {login}</h1>");// HTML code göndəririk Amma hal hazırda
-                                                                 // brauzer bunu HTML kimi qəbul etmir çünki biz başlıqda Content-Type: text/plain göndərmişik.
-                                                                 // Yəni məlumatın növü plain text-dir. Amma biz heçnə yazmasaqda default olaraq text/html göndərilir.
-    writer.Close(); // Cavabı yazırıq və axını bağlayırıq ki, bu zaman cavab müştəriyə göndərilir
+//    responseL.AddHeader("Content=Type", "text/plain");
+//    StreamWriter writer = new StreamWriter(responseL.OutputStream);
+//    var login = request.QueryString["login"];
+//    //writer.Write($"Welcome {login}");
+//    // Gəlin indi HTML code göndərək baxaq
+//    writer.Write($"<h1 style='color:blue'>Welcome {login}</h1>");// HTML code göndəririk Amma hal hazırda
+//                                                                 // brauzer bunu HTML kimi qəbul etmir çünki biz başlıqda Content-Type: text/plain göndərmişik.
+//                                                                 // Yəni məlumatın növü plain text-dir. Amma biz heçnə yazmasaqda default olaraq text/html göndərilir.
+//    writer.Close(); // Cavabı yazırıq və axını bağlayırıq ki, bu zaman cavab müştəriyə göndərilir
 
-}
-
-
+//}
 #endregion
 
+#region client Side with API
+//using System.Text.Json; 
+//// JSON formatında gələn məlumatları obyektə çevirmək (deserializasiya) və ya obyektləri JSON-a çevirmək üçün istifadə olunur.
 
+//var client = new HttpClient();
+//// HTTP sorğuları göndərmək və cavab almaq üçün istifadə olunan əsas sinifdir.
+//// Məsələn, GET, POST, PUT, DELETE kimi sorğular göndərə bilər.
 
+//var uri = new Uri("https://jsonplaceholder.typicode.com/posts");
+//// Əlaqə qurulacaq serverin ünvanını göstərir (burada test üçün JSONPlaceholder API istifadə olunur).
+
+//var message = new HttpRequestMessage
+//{
+//    Method = HttpMethod.Get,   // Sorğu növünü GET kimi təyin edirik (yəni məlumat istəyirik).
+//    RequestUri = uri           // Sorğu göndəriləcək ünvanı göstəririk.
+//};
+//// HttpRequestMessage obyektini yaradırıq – bu, HTTP sorğusunun bütün detallarıdır (metod, URL, başlıqlar və s.)
+
+////var response = await client.SendAsync(message);
+//// Yuxarıdakı sətir alternativdir: message obyektini birbaşa göndərmək üçündür.
+//// Amma aşağıda daha sadə variant olan GetAsync() istifadə olunub.
+
+//// .GetAsync(), PostAsync(), PutAsync(), PatchAsync(), DeleteAsync()
+//// HttpClient sinifinin müxtəlif HTTP metodları üçün hazır funksiyalarıdır.
+
+//var response = await client.GetAsync(uri);
+//// Bu sətir serverə GET sorğusu göndərir və cavabı (response) alır.
+
+//var json = await response.Content.ReadAsStringAsync();
+//// Cavabın (response.Content) içindəki məlumatı oxuyur və JSON formatında string kimi əldə edir.
+
+//var posts = JsonSerializer.Deserialize<List<Post>>(json);
+//// JSON string məlumatı C# obyektlərinə çevirir.
+//// Burada `Post` sinifindən ibarət List (yəni siyahı) yaradılır.
+//// Məsələn, hər postun title, body, id və s. olacaq.
+
+//posts!.ForEach(Console.WriteLine);
+//// Nəticədə yaranan siyahıdakı bütün postları ekrana çap edir.
+//// `!` null olmadığını göstərir (null-check üçün).
+
+#endregion
 
 
 /*
 
 
+Casting mövzusuna keçməzdən əvvəl gəlin IP classification mövzusuna baxaq.
+                                                                                                
 
+                                                                                            IP Classes
+
+IP ünvan sinifləri - IP ünvanları bir neçə sinifə bölünür ki bu siniflərə əsasən biz şəbəkələrin ölçülərini və istifadə məqsədini müəyyən edirik. Əsasən 5 sinif mövcuddur: A, B, C, D və E.
+A sinfi - Bu sinif ən böyük şəbəkələr üçün nəzərdə tutulub. A sinifində ilk oktet 1-126 arasında dəyişir. Məsələn, 1.0.0.0 - 127.255.255.255 - ə qədər olan ünvanlar A sinifinə aiddir. Bu sinifdə 16 milyonadək host (cihaz) ola bilər.
+Əsasən böyük şirkətlər və təşkilatlar bu sinifdən istifadə edir.
+
+B sinfi - Bu sinif orta ölçülü şəbəkələr üçün nəzərdə tutulub. B sinifində ilk oktet 128-191 arasında dəyişir. Məsələn, 128.0.0.0 - 191.255.255.255 - ə qədər olan ünvanlar B sinifinə aiddir. Bu sinifdə 65 minadək host ola bilər.
+
+C sinfi - Bu sinif kiçik ölçülü şəbəkələr üçün nəzərdə tutulub. C sinifində ilk oktet 192-223 arasında dəyişir. Məsələn, 192.0.0.0 - 223.255.255.255 -ə qədər olan ünvanlar C sinifinə aiddir. Bu sinifdə 254-ə qədər host ola bilər. 
+
+D sinfi - Bu sinif multicast ünvanlar üçün nəzərdə tutulub. D sinifində ilk oktet 224-239 arasında dəyişir. 
+
+E sinfi - Bu sinif gələcək istifadə üçün nəzərdə tutulub və hələ geniş istifadə olunmur. E sinifində ilk oktet 240-255 arasında dəyişir. 
+
+Indi classification məsələsi biraz əhəmiyyətini itirdi çünki hal-hazırda IP ünvanların idarə olunması üçün CIDR (Classless Inter-Domain Routing) istifadə olunur ki, bu da siniflərdən asılı olmayaraq ünvanların daha səmərəli idarə olunmasını təmin edir.
+
+
+                                                                                Casting(Unicast,Multicast,BroadCast)
+
+
+Şəbəkədə cihazların bir-biri ilə ünsiyyət qurması üçün müxtəlif ünvanlama metodları istifadə olunur. Bu metodlar əsasən üç kateqoriyaya bölünür: Unicast, Multicast və Broadcast.
+İndiyə qədər baxdığımız hissələr Unicast idi yəni bir cihazın sadəcə bir cihazı ilə əlaqə qurmasıdır.
+
+Unicast - Bir cihazın birbaşa digər bir cihazla ünsiyyət qurmasıdır. Məsələn, bir kompüterin başqa bir kompüterə məlumat göndərməsi Unicast ünsiyyətidir. 
+          Bu metodda məlumat yalnız təyinat ünvanına göndərilir və digər cihazlar bu məlumatı qəbul etmir.
+
+Multicast - Bir cihazın müəyyən bir qrup cihazla ünsiyyət qurmasıdır. Məsələn, bir serverin müəyyən bir qrup müştəriyə məlumat göndərməsi Multicast ünsiyyətidir. 
+            Bu metodda məlumat yalnız qrup üzvlərinə göndərilir və qrupda olmayan cihazlar bu məlumatı qəbul etmir. Bunu bir abunəlik sistemi kimi düşünə bilərik.
+            Məsələn, IPTV xidmətləri Multicast istifadə edir ki, müəyyən bir kanala abunə olan istifadəçilərə eyni anda məlumat göndərilsin.
+
+BroadCast - Bir cihazın şəbəkədəki bütün cihazlarla ünsiyyət qurmasıdır. Məsələn, bir kompüterin şəbəkədəki bütün digər kompüterlərə məlumat göndərməsi Broadcast ünsiyyətidir. 
+            Bu metodda məlumat şəbəkədəki bütün cihazlara göndərilir və hər kəs bu məlumatı qəbul edə bilər. Məsələn, DHCP serveri IP ünvanlarını təyin etmək üçün Broadcast istifadə edir ki,
+            şəbəkədəki bütün cihazlar bu məlumatı qəbul etsin.
+Hər bir şəbəkənin ala biləcəyi sonuncu IP ünvan onun BroadCast ünvanıdır. Məsələn, əgər bir şəbəkənin IP ünvanı 272.168.1.0/24-dürsə, onun BroadCast ünvanı 272.168.1.255 olacaqdır.
+IP ünvanların BroadCast ünvanları şəbəkədəki bütün cihazlara məlumat göndərmək üçün istifadə olunur. IP ünvanın hər bir okteti 1 bayt-dır və 8 bitdən ibarətdir. Və hər bir oktetin maksimum dəyəri 255-dir. 
+Və BroadCast ünvanı təyin etmək üçün şəbəkənin sonuncu IP ünvanının bütün bitlərini 1 etmək lazımdır.
+
+Masking - Maskalama - Bu, IP ünvanların şəbəkə və host hissələrini müəyyən etmək üçün istifadə olunan bir üsuldur. Maskalama vasitəsilə biz bilirik ki, bir IP ünvanın neçə biti şəbəkə hissəsini, neçə biti isə host hissəsini təşkil edir.
+Məsələn, əgər bir IP ünvan 272.168.1.10/24-dürsə, burada /24 şəbəkə maskasını göstərir ki, bu da o deməkdir ki, ilk 24 bit (yəni ilk 3 oktet) şəbəkə hissəsini təşkil edir, son 8 bit (yəni sonuncu oktet) isə host hissəsini təşkil edir.
+Hər bir şəbəkədə birinci ünvan şəbəkə ünvanıdır və sonuncu ünvan BroadCast ünvanıdır. Məsələn, əgər bir şəbəkənin IP ünvanı 272.168.1.0/24-dürsə, onun şəbəkə ünvanı 272.168.1.0, BroadCast ünvanı isə 272.168.1.255 olacaqdır.
+
+
+BroadCast 2 cür olur: Directed BroadCast və Limited BroadCast.
+
+Limited BroadCast - Bir şəbəkədə olan bir cihazın həmin şəbəkədə olan bütün cihazlara məlumat göndərməsidir. Məsələn, əgər bir şəbəkənin IP ünvanı 272.168.1.0/24-dürsə, onun Limited BroadCast ünvanı 272.168.1.255 olacaqdır.
+                      Və bu ünvan vasitəsilə şəbəkədə olan bütün cihazlara məlumat göndərmək olar.
+
+Directed BroadCast - Bir şəbəkədə olan bir cihazın başqa bir şəbəkədə olan bütün cihazlara məlumat göndərməsidir. Məsələn, əgər bir şəbəkənin IP ünvanı 272.168.1.0/24-dürsə, onun Directed BroadCast ünvanı 272.168.1.255 olacaqdır.
+                       Və bu ünvan vasitəsilə həmin şəbəkədə olan bütün cihazlara məlumat göndərmək olar.
+
+                                                                                            Code Example 
+
+                                                                                            MultiCast
+*/
+#region Multicast
+#region Client
+
+//var client = new UdpClient();
+//// UdpClient obyektini yaradırıq — bu obyekt UDP protokolu ilə mesaj göndərmək üçün istifadə olunur.
+
+//client.MulticastLoopback = true;
+//// True olduqda, göndərilən multicast mesajı eyni cihazda olan Listener tərəfindən də qəbul edilə bilər.
+
+//var ip = IPAddress.Parse("224.0.0.1");
+//// Multicast üçün istifadə olunan xüsusi IP aralığıdır (224.0.0.0 - 239.255.255.255).
+//// Burada 224.0.0.1 multicast qrup ünvanıdır.
+
+//var endPoint = new IPEndPoint(ip, 0);
+//// Mesajın göndəriləcəyi ünvan və portu göstərir (burada port 0 qoyulub, yəni avtomatik təyin ediləcək).
+
+//List<string> message = ["a", "d", "d", "a", "h"];
+//// Göndəriləcək mesajların siyahısını yaradırıq.
+
+//var i = 0;
+//// Siyahı indekslənməsi üçün dəyişən.
+
+//var length = message.Count;
+//// Siyahıdakı elementlərin sayını alırıq.
+
+//while (true)
+//{
+//    var data = Encoding.UTF8.GetBytes(message[i % length]);
+//    // Siyahıdakı i-ci mesajı UTF8 formatında bayta çeviririk.
+//    // i % length yazmağımızın səbəbi siyahının sonuna çatanda yenidən başa qayıtmaqdır.
+
+//    client.Send(data, data.Length, endPoint);
+//    // Multicast qrupuna (224.0.0.1) mesajı göndəririk.
+
+//    break;
+//    // Dövrü dayandırırıq (yəni tək mesaj göndərilir).
+//}
+
+#endregion
+
+#region Listener 
+
+//var listener = new UdpClient();
+//// UDP üzərindən mesajları dinləmək üçün UdpClient obyektini yaradırıq.
+
+//var multicastIp = IPAddress.Parse("224.0.0.1");
+//// Eyni multicast IP ünvanını göstəririk ki, həmin qrupa qoşula bilək.
+
+//listener.JoinMulticastGroup(multicastIp);
+//// Listener bu multicast qrupuna qoşulur (yəni 224.0.0.1 ünvanındakı mesajları qəbul edəcək).
+
+//var endPointL = new IPEndPoint(IPAddress.Any, 0);
+//// Hər hansı IP-dən və hər hansı portdan gələn mesajı qəbul edə bilər.
+
+//while (true)
+//{
+//    var receiveBuffer = listener.Receive(ref endPointL);
+//    // UDP mesajını qəbul edir və bayt massivi kimi saxlayır.
+
+//    var messageL = Encoding.UTF8.GetString(receiveBuffer);
+//    // Bayt məlumatını UTF8 formatında string-ə çeviririk.
+
+//    Console.WriteLine(messageL);
+//    // Alınan mesajı ekrana çap edirik.
+//}
+
+#endregion
+
+
+#endregion
+
+
+
+//                                                                                              BroadCast   
+
+
+#region BroadCast
+#region Client
+//var client = new UdpClient();
+//// UDP ilə işləmək üçün UdpClient obyektini yaradırıq.
+
+//client.EnableBroadcast = true;
+//// Broadcast (yəni bütün lokal şəbəkəyə yayım) göndərməyə icazə veririk.
+//// Bu olmadan 255-lə bitən IP-lərə mesaj göndərmək qadağandır.
+
+//var ip = IPAddress.Parse("10.2.24.255");
+//// Şəbəkənin broadcast IP ünvanıdır. Yəni 10.2.24.* aralığında olan bütün cihazlara mesaj göndəriləcək.
+
+//var endPoint = new IPEndPoint(ip, 27001);
+//// Mesajın göndəriləcəyi ünvan (broadcast IP) və port nömrəsini təyin edirik.
+
+//List<string> messages = [
+//    @"/\________",
+//    @"_/\____/\_",
+//    @"__/\______",
+//    @"___/\_____",
+//    @"____/\____",
+//    @"_____/\___",
+//    @"______/\__",
+//    @"_______/\_",
+//    @"__/\____/\",
+//    @"_________/",
+//    @"__________",
+//    @"\_________"
+//];
+//// Göndəriləcək mesajların siyahısı. Bu nümunədə ASCII şəkil animasiyası kimi görünür.
+
+//var i = 0;
+//// İndeksi saxlamaq üçün sayğac.
+
+//var length = messages.Count;
+//// Siyahıdakı mesajların ümumi sayını alırıq.
+
+//while (true)
+//{
+//    var data = Encoding.UTF8.GetBytes(messages[i++ % length]);
+//    // Siyahıdakı növbəti mesajı UTF8 formatında bayt massivi şəklinə çeviririk.
+//    // i++ % length — siyahının sonuna çatanda yenidən 0-a qayıdır (dairəvi animasiya üçün).
+
+//    client.Send(data, data.Length, endPoint);
+//    // Mesajı müəyyən edilmiş broadcast ünvanına (10.2.24.255:27001) göndəririk.
+
+//    Thread.Sleep(100);
+//    // Hər göndərmədən sonra 100 millisanə gecikmə yaradırıq (yəni saniyədə ~10 mesaj).
+//}
+
+#endregion
+
+#region Listener
+//var listener = new UdpClient(27001);
+//// 27001 portunda UDP server (dinləyici) yaradırıq.
+//// Yəni bu port üzərindən gələn bütün UDP mesajlarını qəbul edə biləcək.
+
+//listener.EnableBroadcast = true;
+//// Broadcast mesajlarını qəbul etməyə icazə veririk.
+//// Əgər bu false olsaydı, "255"-lə bitən ünvanlardan gələn mesajları ala bilməzdik.
+
+//var endpoint = new IPEndPoint(IPAddress.Any, 0);
+//// Hər hansı IP-dən və istənilən portdan gələn mesajları qəbul etmək üçün endpoint yaradılır.
+//// Yəni şəbəkədəki istənilən cihazdan gələn UDP məlumatı qəbul ediləcək.
+
+//while (true)
+//{
+//    var receiveBuffer = listener.Receive(ref endpoint);
+//    // UDP üzərindən gələn məlumatı qəbul edirik.
+//    // Bu metod bloklayıcıdır (yəni yeni mesaj gələnə qədər gözləyir).
+
+//    var message = Encoding.UTF8.GetString(receiveBuffer);
+//    // Alınan bayt məlumatını UTF8 formatında oxunabilən string şəklinə çeviririk.
+
+//    Console.WriteLine(message);
+//    // Mesajı ekrana çap edirik.
+
+//    Thread.Sleep(100);
+//    // Kiçik gecikmə veririk ki, mesajlar oxunaqlı şəkildə görünsün.
+
+//    Console.Clear();
+//    // Konsolu təmizləyirik (animasiya effekti yaradır).
+//}
+
+#endregion
+#endregion
+
+
+
+/*
 
 
 
