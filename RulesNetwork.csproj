@@ -7,4 +7,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="FluentFTP" Version="53.0.2" />
+    <PackageReference Include="MailKit" Version="4.14.0" />
+    <PackageReference Include="MimeKit" Version="4.14.0" />
+  </ItemGroup>
+
 </Project>

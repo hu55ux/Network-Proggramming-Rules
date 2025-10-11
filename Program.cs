@@ -190,10 +190,6 @@ Digər classlardan istifadə zamanıda arxa planda Socket classı istifadə olun
 TCP Client-Server nümunəsi:
 */
 
-using System.Net;
-using System.Net.Sockets;
-using System.Net.WebSockets;
-using System.Text;
 #region TCP code 
 //#region Listener
 //var ipAddress = IPAddress.Loopback; // Burada localhost
@@ -998,9 +994,280 @@ Directed BroadCast - Bir şəbəkədə olan bir cihazın başqa bir şəbəkəd�
 
 /*
 
+                                                                                                FTP (File Transfer Protocol)
+
+FTP (File Transfer Protocol) - Bu, fayl transferi üçün istifadə olunan bir protokoldur. FTP vasitəsilə istifadəçilər faylları bir serverdən
+digər serverə və ya öz kompüterlərinə yükləyə və ya endirə bilirlər. FTP protokolu əsasən iki rejimdə işləyir: aktiv və passiv.
+Aktiv rejimdə, müştəri serverə qoşulur və server müştəriyə məlumat göndərir. Passiv rejimdə isə, müştəri serverə qoşulur və müştəri serverdən məlumat alır.
+
+                                                                                                    FTP Example
+*/
+
+// İlk öncə internetdə bəzi saytlar varki bunlar bizə müəyyən müddətlik ftp serverlər təklif edir ki, biz orada fayllar yükləyə və endirə bilək. Məsələn, http://sftpcloud.io/ bu saytda biz qeydiyyatdan keçib pulsuz ftp server əldə edə bilərik. Və orada fayllar yükləyə və endirə bilərik.
+// Və deprecated classlar yerinə FluentFtp nuget paketini yekləyirik.
+
+using System.Net.Mail;
+using MailKit;
+using MailKit.Net.Imap;
+using MailKit.Net.Smtp;
+using MailKit.Search;
+using MimeKit;
+using SmtpClient = MailKit.Net.Smtp.SmtpClient;
 
 
 
+
+#region FTP
+
+// FTP serverdə faylların siyahısını göstərir, sonra həmin faylları endirir
+GetFTP();
+
+// Endiriləcək fayl adlarının siyahısı
+List<string> fileNames = [
+    "Akif.txt",
+    "Huseyn.txt",
+    "Sufiye.txt",
+    "Gulcin.txt",
+    "Firidun.txt"
+];
+
+// Hər bir fayl üçün DownloadFTP funksiyasını çağırır (yəni hər faylı yükləyir)
+fileNames.ForEach(DownloadFTP);
+
+
+// ----------------------------------
+// Serverdəki fayl siyahısını göstərən metod
+// ----------------------------------
+void GetFTP()
+{
+    //// FTP serverə sorğu yaradır (port 21 — standart FTP portudur)
+    //var request = WebRequest.Create("ftp://eu-central-1.sftpcloud.io:21") as FtpWebRequest;
+
+    //// Sorğunun növünü “faylların siyahısını al” olaraq təyin edir
+    //request!.Method = WebRequestMethods.Ftp.ListDirectoryDetails;
+
+    //// Serverə giriş üçün istifadəçi adı və parolu təyin edir
+    //request.Credentials =
+    //    new NetworkCredential("e8218b59b8f348c89ca1c95fa5b46a07", "Uunjg2F4X6OPSjCA7xLfo210AtzbjfzM");
+
+    //// Serverdən cavabı alır
+    //var response = request.GetResponse() as FtpWebResponse;
+
+    //// Serverin göndərdiyi məlumat axınını (stream) alır
+    //var stream = response.GetResponseStream();
+
+    //// Axını oxumaq üçün StreamReader obyektini yaradır
+    //var reader = new StreamReader(stream);
+
+    //// Serverdən gələn bütün məlumatı (fayl siyahısını) oxuyur
+    //var data = reader.ReadToEnd();
+
+    //// Məlumatı konsola çıxarır (yəni serverdəki faylları göstərir)
+    //Console.WriteLine(data);
+}
+
+
+// ----------------------------------
+// Serverə fayl yükləyən metod (hazırda çağırılmır)
+// ----------------------------------
+void UploadFTP()
+{
+    //// FTP serverdə yaradılacaq faylın yolunu göstərir
+    //var request =
+    //    WebRequest.Create("ftp://eu-central-1.sftpcloud.io:21/statusCodeList.png") as FtpWebRequest;
+
+    //// Sorğunun növünü “fayl yüklə” olaraq təyin edir
+    //request!.Method = WebRequestMethods.Ftp.UploadFile;
+
+    //// Serverə giriş üçün istifadəçi adı və parol əlavə edir
+    //request.Credentials =
+    //    new NetworkCredential("e8218b59b8f348c89ca1c95fa5b46a07", "Uunjg2F4X6OPSjCA7xLfo210AtzbjfzM");
+
+    //// Lokal kompüterdə yüklənəcək faylı açır
+    //var fileStream =
+    //    new FileStream(@"C:\Users\zamanov\Downloads\1619338681039.png", FileMode.Open);
+
+    //// Serverə göndəriləcək məlumat axınını açır
+    //var stream = request.GetRequestStream();
+
+    //// Lokal fayldakı məlumatı serverə göndərir
+    //fileStream.CopyTo(stream);
+
+    //// Axınları bağlayır (resursları azad edir)
+    //stream.Close();
+    //fileStream.Close();
+}
+
+
+// ----------------------------------
+// FTP serverdən fayl endirən metod
+// ----------------------------------
+void DownloadFTP(string fileName)
+{
+    //// FTP serverdə yüklənəcək faylın tam ünvanını yaradır
+    //var request = WebRequest.Create($"ftp://eu-central-1.sftpcloud.io:21/{fileName}") as FtpWebRequest;
+
+    //// Sorğunun növünü “fayl yüklə (download)” olaraq təyin edir
+    //request!.Method = WebRequestMethods.Ftp.DownloadFile;
+
+    //// Giriş məlumatlarını əlavə edir
+    //request.Credentials =
+    //    new NetworkCredential("e8218b59b8f348c89ca1c95fa5b46a07", "Uunjg2F4X6OPSjCA7xLfo210AtzbjfzM");
+
+    //// Serverdən cavabı alır (fayl axını başlayır)
+    //var response = request.GetResponse() as FtpWebResponse;
+
+    //// Serverdən gələn məlumat axınını alır
+    //var stream = response.GetResponseStream();
+
+    //// Faylı lokal olaraq saxlayacağı qovluğu və fayl adını göstərir
+    //var fileStream = new FileStream(@$"C:\Users\zamanov\Downloads\fromStudents\{fileName}", FileMode.Create);
+
+    //// Serverdən gələn fayl məzmununu lokal diskinə yazır
+    //stream.CopyTo(fileStream);
+
+    //// Axınları bağlayır (resursları azad edir)
+    //stream.Close();
+    //fileStream.Close();
+}
+#endregion
+/*
+                                                                                             Mail Protocols
+
+Mail protokolları - Elektron poçt xidmətlərinin işləməsi üçün istifadə olunan standart protokollardır. Əsasən 3 əsas mail protokolu mövcuddur: SMTP, POP3 və IMAP.
+ 
+SMTP (Simple Mail Transfer Protocol) - Bu protokol elektron poçtların göndərilməsi üçün istifadə olunur. SMTP serverləri vasitəsilə istifadəçilər elektron poçtlarını digər istifadəçilərə göndərə bilirlər.
+POP3 (Post Office Protocol version 3) - Bu protokol elektron poçtların alınması üçün istifadə olunur. POP3 serverləri vasitəsilə istifadəçilər elektron poçtlarını öz kompüterlərinə yükləyə bilirlər. POP3 protokolu sadədir və əsasən tək cihazdan istifadə edən istifadəçilər üçün uyğundur.
+IMAP (Internet Message Access Protocol) - Bu protokol da elektron poçtların alınması üçün istifadə olunur, lakin POP3-dən fərqli olaraq IMAP istifadəçilərə elektron poçtlarını serverdə saxlamağa və müxtəlif cihazlardan eyni anda daxil olmağa imkan verir. IMAP protokolu daha mürəkkəbdir və əsasən çox cihazdan istifadə edən istifadəçilər üçün uyğundur.
+
+İndi gəlin code example-a baxaq:
+                                                                                                  SMTP Example
+
+*/
+
+#region SMTP
+
+
+// ------------------------------------------
+// Köhnə .NET SmtpClient ilə nümunə (artıq obsolete sayılır)
+// ------------------------------------------
+void SMTP() // SmtpClient from using System.Net.Mail is obsolete
+{
+    // Aşağıdakı sətirlər klassik üsulla e-poçt göndərmək üçündür,
+    // amma .NET 6+ versiyasında SmtpClient köhnəlmiş sayılır, ona görə şərhə alınıb.
+
+    //var client = new SmtpClient("smtp.gmail.com", 587); // Gmail SMTP serverinə qoşulmaq üçün
+    //client.EnableSsl = true;                            // SSL (şifrələnmiş əlaqə) aktivləşdirilir
+
+    //client.Credentials = new NetworkCredential("fbms.1223@gmail.com", "adfiauzxfgbrhssx"); // Gmail hesab məlumatı
+    // Burada account iki hissəli doğrulama zamanı şifrə təhlükəsizliyi üçün accountun - tətbiq parolları hissəsində bir parol yaranır və o istifadə oluna bilir.
+
+    //var message = new MailMessage
+    //{
+    //    Subject = "Test Mail Protocols",                // Mövzu hissəsi
+    //    Body = "WINTER IS COMING!!! (WINTER = EXAM)"   // Mətn hissəsi
+    //};
+
+    //message.From = new MailAddress("fbms.1223@gmail.com", "Elon Musk"); // Göndərən şəxs
+
+    // E-poçt göndəriləcək şəxslərin siyahısı
+    //message.To.Add(new MailAddress("abbashaciyev313@gmail.com"));
+    //message.To.Add(new MailAddress("hsbziyev@gmail.com"));
+    //message.To.Add(new MailAddress("h.ibad.3008@gmail.com"));
+    //message.To.Add(new MailAddress("g.hebillayeva46@gmail.com"));
+    //message.To.Add(new MailAddress("yusifligulay06@gmail.com"));
+    //message.To.Add(new MailAddress("sufiye.huseynzade.20@gmail.com"));
+    //message.To.Add(new MailAddress("zamanov@itstep.org"));
+
+    //client.Send(message); // Mesajı göndərir
+}
+
+
+// ------------------------------------------
+// Müasir üsulla MailKit kitabxanası ilə SMTP nümunəsi
+// ------------------------------------------
+void SMTPMailKit()
+{
+    var client = new SmtpClient(); // MailKit SmtpClient obyektini yaradır
+    client.Connect("smtp.gmail.com", 587);               // Gmail-in SMTP serverinə 587 portu ilə qoşulur (TLS)
+    client.Authenticate("fbms.1223@gmail.com", "adfiauzxfgbrhssx"); // Gmail hesab məlumatı ilə login olur
+
+    var message = new MimeMessage();                     // Yeni e-poçt mesajı yaradır
+    message.From.Add(new MailboxAddress("Donald Trump", "fbms.1223@gmail.com")); // Göndərən şəxsin adı və ünvanı
+
+    // Qəbul edən şəxslərin siyahısı (birdən çox şəxsə eyni anda göndərilir)
+    message.To.AddRange(new[]
+    {
+        MailboxAddress.Parse("abbashaciyev313@gmail.com"),
+        MailboxAddress.Parse("hsbziyev@gmail.com"),
+        MailboxAddress.Parse("h.ibad.3008@gmail.com"),
+        MailboxAddress.Parse("g.hebillayeva46@gmail.com"),
+        MailboxAddress.Parse("yusifligulay06@gmail.com"),
+        MailboxAddress.Parse("sufiye.huseynzade.20@gmail.com"),
+        MailboxAddress.Parse("zamanov@itstep.org"),
+    });
+
+    message.Subject = "Exam";                            // E-poçt mövzusu (subject hissəsi)
+
+    // Mətn hissəsi (plain text versiya - sadə mətn)
+    //message.Body = new TextPart("plain")
+    //{
+    //    Text = "WINTER IS COMING!!! (WINTER = EXAM)"
+    //};
+
+    // HTML formatında bədən hissəsi (rəng, şəkil, link və s.)
+    message.Body = new TextPart("html")
+    {
+        Text = """
+        <h1 style='color:red;'>WINTER IS COMING!!! (WINTER = EXAM)</h1>
+        <a href='https://pranx.com/hacker/'>Dont click</a>
+        <img src='https://insights.ibx.com/wp-content/uploads/2019/06/first-aid-kit-screenshot.png'/>
+        """
+    };
+
+    client.Send(message);                                // Mesajı göndərir
+    client.Disconnect(true);                             // Serverlə əlaqəni kəsir (true = təhlükəsiz bağlanma)
+}
+
+
+// ------------------------------------------
+// IMAP protokolu ilə e-poçtları oxuma və idarə etmə
+// ------------------------------------------
+void IMAP()
+{
+    var imapClient = new ImapClient();                   // MailKit IMAP müştərisini yaradır
+    imapClient.Connect("imap.gmail.com", 993, true);     // Gmail-in IMAP serverinə SSL ilə 993 portundan qoşulur
+
+    imapClient.Authenticate("fbms.1223@gmail.com", "adfiauzxfgbrhssx"); // İstifadəçi daxil olur
+
+    var inbox = imapClient.Inbox;                        // “Inbox” qovluğuna daxil olur
+    inbox.Open(FolderAccess.ReadWrite);                  // Qovluğu oxuma və dəyişmə rejimində açır
+
+    var ids = inbox.Search(SearchQuery.All);             // Bütün mesajların ID-lərini alır
+
+    // Bütün mesajların mətnlərini göstərmək istəsən, aşağıdakı sətirləri aç:
+    //foreach (var id in ids)
+    //{
+    //    Console.WriteLine($"{id}. {inbox.GetMessage(id).TextBody}"); // Mesajın nömrəsini və mətnini göstərir
+    //}
+
+    //inbox.SetFlags(new UniqueId(120), MessageFlags.Deleted, true); // Xüsusi mesajı silinmiş kimi işarələyir
+    //inbox.AddFlags(ids, MessageFlags.Seen, true);                   // Bütün mesajları "oxunmuş" kimi işarələyir
+    inbox.AddFlags(ids, MessageFlags.Deleted, true);                 // Bütün mesajları "silinmiş" kimi işarələyir
+
+    inbox.Expunge();                                  // Silinmiş kimi işarələnən mesajları serverdən həqiqətən silir
+    inbox.Close();                                    // Qovluğu bağlayır
+}
+
+
+#endregion
+
+
+
+
+
+
+/*
 
 
 
